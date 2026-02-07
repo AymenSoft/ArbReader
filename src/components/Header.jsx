@@ -13,7 +13,7 @@ const Header = () => {
       </div>
       <nav>
         <a 
-          href="https://github.com/google/arb-editor" 
+          href="https://github.com/AymenSoft/ArbReader" 
           target="_blank" 
           rel="noreferrer"
           className="header-nav-link"

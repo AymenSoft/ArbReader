@@ -2,9 +2,9 @@
 
 A modern, visual editor for Flutter ARB (Application Resource Bundle) files, designed to simplify the translation management process for developers.
 
-![ArbReader Screenshot](./dist/assets/screenshot.png)
+![ArbReader Screenshot](public/screenshot.png)
 
-## The Problem
+## 🚀 The Problem
 
 Managing ARB files manually in a text editor is tedious and error-prone. Developers often face issues such as:
 -   **Syntax Errors**: One missing comma in a JSON file can break the build.
@@ -12,7 +12,7 @@ Managing ARB files manually in a text editor is tedious and error-prone. Develop
 -   **Lack of Context**: Editing raw JSON doesn't provide a good overview of all translations for a specific key.
 -   **Merge Conflicts**: working on large translation files often leads to messy git conflicts.
 
-## The Solution
+## ✨ The Solution
 
 **ArbReader** solves these problems by providing a clean, table-like interface for your translations.
 -   **Visual Editing**: See all translations for a key side-by-side.
@@ -21,7 +21,7 @@ Managing ARB files manually in a text editor is tedious and error-prone. Develop
 -   **Search**: Instantly find keys or values across all loaded files.
 -   **Import/Export**: detailed control over importing existing files and exporting the results as valid ARB files or a ZIP bundle.
 
-## Features
+## 📚 Features
 
 -   📂 **Drag & Drop Upload**: Easily load multiple ARB files at once.
 -   ea **Stacked View**: Clean card-based layout for editing keys.
@@ -30,7 +30,7 @@ Managing ARB files manually in a text editor is tedious and error-prone. Develop
 -   💾 **Export**: Download individual files or a ZIP of all languages.
 -   🔍 **Search**: Real-time filtering of keys and values.
 
-## Built With
+## 🛠 Built With
 
 This project was built using modern web technologies to ensure performance and a great developer experience:
 
@@ -40,7 +40,7 @@ This project was built using modern web technologies to ensure performance and a
 -   **[Lucide React](https://lucide.dev/)**: For beautiful, consistent icons.
 -   **[JSZip](https://stuk.github.io/jszip/)**: For generating ZIP archives of translation files.
 
-## About the Author
+## 👤 About the Author
 
 **ArbReader** was built by **Aymen Masmoudi** especially for the Flutter community, to make the localization workflow smoother and more enjoyable.
 
