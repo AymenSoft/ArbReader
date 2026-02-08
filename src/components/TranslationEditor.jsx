@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
-import { Search, Download, ArrowLeft, Plus, Upload, Key } from 'lucide-react';
+import { Search, Download, ArrowLeft, Plus, Upload, Key, Trash2, Edit2 } from 'lucide-react';
 import { downloadFile, downloadZip } from '../utils/downloadHelper';
 import { readArbFile } from '../utils/arbParser';
 import AddKeyModal from './AddKeyModal';
@@ -59,6 +59,78 @@ const TranslationEditor = ({ initialData, files, onReset }) => {
       ...prev,
       [keyName]: values
     }));
+  };
+
+  const handleDeleteKey = (keyToDelete) => {
+    if (!window.confirm(`Are you sure you want to delete the key "${keyToDelete}"?`)) {
+      return;
+    }
+
+    setData(prev => {
+      const next = { ...prev };
+      delete next[keyToDelete];
+      return next;
+    });
+  };
+
+  const handleRenameKey = (oldKey) => {
+    const newKey = window.prompt(`Rename key "${oldKey}" to:`, oldKey);
+    if (!newKey || newKey === oldKey) return;
+
+    if (data[newKey]) {
+      alert(`Key "${newKey}" already exists!`);
+      return;
+    }
+
+    setData(prev => {
+      const next = {};
+      Object.keys(prev).forEach(k => {
+        if (k === oldKey) {
+          next[newKey] = prev[oldKey];
+        } else {
+          next[k] = prev[k];
+        }
+      });
+      return next;
+    });
+  };
+
+  const handleDeleteLanguage = (fileName) => {
+    if (!window.confirm(`Are you sure you want to delete the language "${fileName}"? This will remove all translations for this language.`)) {
+      return;
+    }
+    setColumns(prev => prev.filter(col => col !== fileName));
+    setData(prev => {
+      const next = { ...prev };
+      Object.keys(next).forEach(key => {
+        const keyData = { ...next[key] };
+        delete keyData[fileName];
+        next[key] = keyData;
+      });
+      return next;
+    });
+  };
+
+  const handleRenameLanguage = (oldFileName) => {
+    const newFileName = window.prompt(`Rename language "${oldFileName}" to:`, oldFileName);
+    if (!newFileName || newFileName === oldFileName) return;
+
+    if (columns.includes(newFileName)) {
+      alert(`Language "${newFileName}" already exists!`);
+      return;
+    }
+
+    setColumns(prev => prev.map(col => col === oldFileName ? newFileName : col));
+    setData(prev => {
+      const next = { ...prev };
+      Object.keys(next).forEach(key => {
+        const keyData = { ...next[key] };
+        keyData[newFileName] = keyData[oldFileName];
+        delete keyData[oldFileName];
+        next[key] = keyData;
+      });
+      return next;
+    });
   };
 
   const handleImportClick = () => {
@@ -202,7 +274,7 @@ const TranslationEditor = ({ initialData, files, onReset }) => {
               className={`px-3 py-1.5 rounded-lg border transition-colors flex items-center gap-2 text-xs font-medium ${
                 showUntranslated 
                   ? 'bg-[var(--accent-primary)] text-white border-[var(--accent-primary)]' 
-                  : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-[var(--text-secondary)] hover:border-[var(--text-secondary)]'
+                  : 'bg-[var(--bg-secondary)] border-[var(--glass-border)] text-white hover:border-[var(--text-secondary)]'
               }`}
              >
                {showUntranslated ? 'Showing Untranslated' : 'Show Untranslated Only'}
@@ -236,14 +308,81 @@ const TranslationEditor = ({ initialData, files, onReset }) => {
         </div>
       </div>
 
+      {/* Existing Languages Table */}
+      <div className="glass-panel p-6 mb-8">
+        <h3 className="text-xl font-bold mb-4 text-[var(--text-primary)]">Existing Languages</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--glass-border)] text-[var(--text-secondary)]">
+                <th className="px-6 py-4 font-medium border-r border-[var(--glass-border)]">Language</th>
+                <th className="px-6 py-4 font-medium border-r border-[var(--glass-border)]">Filename</th>
+                <th className="px-6 py-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {columns.map(file => (
+                <tr key={file} className="border-b border-[var(--glass-border)] last:border-0 hover:bg-[var(--bg-tertiary)]/30 transition-colors">
+                  <td className="px-6 py-4 font-medium text-[var(--accent-primary)] border-r border-[var(--glass-border)]">
+                    {file.replace('.arb', '').replace('.json', '')}
+                  </td>
+                  <td className="px-6 py-4 text-sm text-[var(--text-secondary)] border-r border-[var(--glass-border)]">{file}</td>
+                  <td className="px-6 py-4 text-right flex justify-end gap-2">
+                    <button 
+                      onClick={() => handleRenameLanguage(file)}
+                      className="btn-secondary whitespace-nowrap text-xs px-2 py-1.5"
+                      title={`Rename ${file}`}
+                    >
+                      <Edit2 className="w-3.5 h-3.5" /> Rename
+                    </button>
+                    <button 
+                      onClick={() => handleDownloadSingle(file)}
+                      className="btn-secondary whitespace-nowrap text-xs px-2 py-1.5"
+                      title={`Download ${file}`}
+                    >
+                      <Download className="w-3.5 h-3.5" /> Download
+                    </button>
+                    <button 
+                      onClick={() => handleDeleteLanguage(file)}
+                      className="btn-delete"
+                      title={`Delete ${file}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete File
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       {/* Editor Grid - Stacked Layout */}
       <div className="editor-grid">
         {filteredKeys.length > 0 ? (
           filteredKeys.map(key => (
             <div key={key} className="editor-card">
               {/* Left Column: Key */}
-              <div className="editor-key-section">
-                <div className="editor-key-label">{key}</div>
+              <div className="editor-key-section flex flex-row justify-between items-center group">
+                <div className="editor-key-label flex-1 mr-2">{key}</div>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={() => handleRenameKey(key)}
+                    className="btn-secondary whitespace-nowrap text-xs px-2 py-1 group-hover:opacity-100"
+                    title="Rename key"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                    <span className="text-xs font-medium ml-1.5">Rename</span>
+                  </button>
+                  <button 
+                    onClick={() => handleDeleteKey(key)}
+                    className="btn-delete"
+                    title="Delete key"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span className="text-xs font-medium">Delete key</span>
+                  </button>
+                </div>
               </div>
 
               {/* Right Column: Stacked Translations */}
@@ -252,13 +391,7 @@ const TranslationEditor = ({ initialData, files, onReset }) => {
                   <div key={`${key}-${file}`} className="editor-translation-row">
                     <div className="editor-lang-label" title={file}>
                       <span className="truncate">{file.replace('.arb', '').replace('.json', '')}</span>
-                      <button 
-                         onClick={() => handleDownloadSingle(file)}
-                         className="ml-auto p-1 text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors opacity-50 hover:opacity-100"
-                         title={`Download ${file}`}
-                       >
-                         <Download className="w-3 h-3" />
-                       </button>
+
                     </div>
                     <div className="editor-input-wrapper">
                       <textarea

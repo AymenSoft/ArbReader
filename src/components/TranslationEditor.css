@@ -114,3 +114,27 @@
 .editor-textarea:focus {
   background-color: rgba(56, 189, 248, 0.05); /* very subtle highlight */
 }
+
+.btn-delete {
+  background-color: #ef4444; /* red-500 */
+  color: white;
+  border-radius: 0.375rem; /* rounded-md */
+  padding: 0.25rem 0.5rem; /* px-2 py-1 */
+  display: flex;
+  align-items: center;
+  gap: 0.375rem; /* gap-1.5 */
+  font-size: 0.75rem; /* text-xs */
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background-color: #dc2626; /* red-600 */
+}
+
+.text-white {
+  color: white;
+}
